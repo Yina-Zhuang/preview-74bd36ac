@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview</title>
+<body><main style="font:16px system-ui;text-align:center;margin:25vh auto;color:#183744">正在打开预览…</main>
+<script>
+(async()=>{
+const message=document.querySelector('main'), input=location.hash.slice(1);
+const valid=/^[a-zA-Z0-9_-]{43}$/.test(input);
+const k=valid?input:sessionStorage.getItem(location.pathname);
+if(!k){message.textContent='请使用包含 # 后全部字符的完整预览链接。';return;}
+try{
+const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+let count=0;
+const parts=await Promise.all(Array.from({length:6},async(_,i)=>{
+ const response=await fetch(i+'.bin');if(!response.ok)throw Error();
+ const bytes=new Uint8Array(await response.arrayBuffer());
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12));
+ message.textContent='正在打开预览… '+Math.round(++count*100/6)+'%';return data;
+}));
+try{sessionStorage.setItem(location.pathname,k)}catch{}
+const bytes=new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+const decode=b=>new TextDecoder().decode(b);
+let offset=bytes.indexOf(10)+1;
+const files=JSON.parse(decode(bytes.subarray(0,offset-1))),data={},urls={};
+for(const [name,len] of files){data[name]=bytes.subarray(offset,offset+len);offset+=len;}
+const types={js:'text/javascript',css:'text/css',png:'image/png',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',mp4:'video/mp4'};
+for(const [name] of files.sort(([a],[b])=>Number(a.endsWith('.js'))-Number(b.endsWith('.js')))){
+ let content=data[name];if(name.endsWith('figure1-guide.js'))content=decode(content).replace('assets/figures/figure1-guided.svg?v=20261212-fast2',urls['assets/figures/figure1-guided.svg']);
+ urls[name]=URL.createObjectURL(new Blob([content],{type:types[name.split('.').pop()]}));
+}
+const html=decode(data['index.html']).replace(/(src|href|poster|data-image)="([^"]+)"/g,(m,attr,url)=>urls[url.split('?')[0]]?attr+'="'+urls[url.split('?')[0]]+'"':m);
+document.open();document.write(html);document.close()
+}catch(e){message.textContent='暂时无法加载，请检查链接是否完整，并用最新版浏览器刷新重试。';}
+})();
+</script></body></html>
