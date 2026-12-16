@@ -9,11 +9,11 @@ if(!k){message.textContent='请使用包含 # 后全部字符的完整预览链�
 try{
 const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(k.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
 let count=0;
-const parts=await Promise.all(Array.from({length:6},async(_,i)=>{
- const response=await fetch(i+'.bin');if(!response.ok)throw Error();
+const parts=await Promise.all(Array.from({length:8},async(_,i)=>{
+ const response=await fetch('wheel-6639daeb-'+i+'.bin');if(!response.ok)throw Error();
  const bytes=new Uint8Array(await response.arrayBuffer());
  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12));
- message.textContent='正在打开预览… '+Math.round(++count*100/6)+'%';return data;
+ message.textContent='正在打开预览… '+Math.round(++count*100/8)+'%';return data;
 }));
 try{sessionStorage.setItem(location.pathname,k)}catch{}
 const bytes=new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
@@ -21,19 +21,6 @@ const decode=b=>new TextDecoder().decode(b);
 let offset=bytes.indexOf(10)+1;
 const files=JSON.parse(decode(bytes.subarray(0,offset-1))),data={},urls={};
 for(const [name,len] of files){data[name]=bytes.subarray(offset,offset+len);offset+=len;}
-const patch=Uint8Array.from(atob('HPVWjDyHOShClf7REraMFDhmcntSXdSuRRBh5iENCcV4gXAk5tag+SfS6D9og1dJjdFf4TcDeNV5quWrvLBrH/20nYLQY9nyKAWsiF1DntO7D58/DbqguaRpLNX5sA67pl6ZNzQ/BKbTYP9wWCeho6AQMzNqZGASujO0W9Y6UE3gwhFHz2OfyZEAQjzrqX57OO5751aZPbrGlTfjeOVVAeuV3pl460cO5s0Gct8FcBAK5YxAgEibT90BLQvn8QP3FON0tifLdX/9AzAdA9PSqW7OD2GIJcmI7mcxdUp+UZXaveNU4JsVOZczuyrInycVL0NJJ0a1JNlNwMXA8vuB5SqeVmYG1KT1+YOYYZdfVlSiUN1WgIij+evoCDsu9FXpMsewcz9oM+iw2cANdUm/xqNOOexL5fSskQlwWuaXqUWJhaWT4ChG7LOoyZIfEBbg55N4KqrywLanSguwoZ4yAm2WsS4mg66nRKajbq+xPiVTpIMvsdO/mVw0HVyJeBBPgYZfVR0LtiOjAY4k9Vrz6QPh8zlss2FYZZUfcEfCb15YBcf35EmPzqasSOQr5gYMJ0TxvwfktQeCXG+q07+o+xFTQjFaRqvzXaM8JtNUmC+oeCLJNk8OOEssczoApA6x2A4I5JPbzCjqfpAL9KV+ZLDJTShKP4G52KTXTFfCb84ikVFXU9xP4flky4Wzahr5v0F1sQefVU8Hsk9XsOqCXzxDnkOIjVi6w78gXuY2qAJ1Z87wCh09FHp+L6ROvMpBrjCcQUa743zJhX7IdisGG60OZ4zqz+wnMEh5fxaLlR6F8h1Es4wUNGzZC4/y1kJ4O47Z2BLV9VSY7R6ZJSWxyDBKAiomtPo3Xbbsisx9LYJFvvjqlFdp2+xhtf6O6T5bnZDfyPUw7w1fa9Sor4+tkvT06d9SYIUVEqWYiwnN5fRRU1k1x0S+W7U3FrDllSRQQVzUKdOq4Y58aqcM6ZOu7Kz5sariOvrMBVVvRJGx8bp0omLMvIv+arHDimeCY0iy5AM42s0DUOQnP75eJWOEaRddkQ8SyCdJ750gXr/iThSEfFha+TGehHOnAe0UNOZCUJHuDt1qNErJhscNqAFooJoG/lCDLhtZTMSfKGPL+uo0lBLFFVOyniAXCIFS41Ua3y2JtFN/uIC0E0ms48OGcnrZIEqfboVC5llyU+JQc5wW7XtfzRru9tkNlkd+Lc667P87M8tR3alclYuaW0czOnGLhxBPdjcd+xcqw3Q4UtvFVKf/DSPwGfueeLRjAMlGof8/x6X7RiJ+jgLDfgl4gPvFqbncfUHaWAPjgbNFsavRvW7ki1eOe3Rl74CblR20G0GOfCrDbCcYwJ5BQAtlD1sXqRkkduslgrENLrwGqy51Qoqg8ZRZCp8MrW2k+ICSO1lAM2YXkGbPNVJOn/jttaiylYFYWELkpZFSLY85wN+x7M0Bho3mxaiyM8uslgEyj42E4Do7EwCgHdynstf+QzdNHd0tjDYLgEBHrMjpVZIS5059Ob6fIBBzH3GDbbcLJDV1/dfSRS/hOyz1vJJ5pb0EGThD+q9aD6OrWgWr/O/x76TmlDC0L516LMZQiqtCP3HMx7OLS3rFtvcE8BcePCaM6DKQ3fbtERrDSLzWmY8MQVMmQESeftvYieXiKmkPhaYwAjPhUP0Vrbbe1t9QTAT1YixY9v1cvh77PFAPxi3kzS70HG6DvHruwIeu192wc1bnlbF1ee5ApavYK8b9nx0JOeg+OdAHWX5KEA84UIBSKiqi2P61MOZQE99xPkvXdmJxhtp/8VGMCoXZbvKo6plxfM3lNb71sguAVjtH5ic6mlMD29u9PSkWalLQu5fgSXOoTtYkhG33IJpXN1Ap5j2dHEY4/dunWjlxmyoBN4W8G3PlntJGYwxlx4iW6hBqEf7YpczjgUEClVizi4X8N5hKbEE3T2NLRARcoi6FtT7hErJhg8eQujPZKtg84yqnw5fvT9KOgzz6BItgGvX84gzc3JZUJXpTPN53d6/iFaG9uSUiNo+jSnoB0a4xRq1o1yPg7OJFhBWSpXy2Gv4m+s89DZDfdi0lw//er1hrTM5mW7uPkCEoh/Gti841/nBC/tJB3a5o3ThCmWx+8L1PZrdSBqh6jZZDXwnWcpNZj0dAhL/s0N+BZomKWR6DfzxYvZtwmfJfFrUY/TIx7dxiJ0+0k/duDSiY+oxExXoYtALSeMeaLDSXhjih9AQ6D7qxKhU75iR2D3hYR6UKWDofli9XicMIzQvQmkfYJhbrKtnsk4ez6zuqe7bpAuaf17/8+V3+HLk6ok3PszkO6XzzGWW3tmhFZx+CqvWHURk/hw9flMkSor1yaZRpx3I+IKbKkNTkEJyIhokF8tWIzxhnQSfWRrbLyc/vvsQnC+IrKUserM5PqIfJdjM7z09Gfcub//GoZFDXPwiwJAODE6NAjHjz0vEMGbm9S3FAEJ4GPm3LXXAlre7NdjxqjvEvLbF1mV3uE7JlHLpxwT9niA=='),c=>c.charCodeAt(0));
-const [resource,value]=JSON.parse(decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:patch.slice(0,12)},key,patch.subarray(12))));
-data[resource]=new TextEncoder().encode(value);
-const update=await fetch('7-71dd3b12.bin');
-if(!update.ok)throw Error();
-const encrypted=new Uint8Array(await update.arrayBuffer());
-const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},key,encrypted.subarray(12));
-const changes=new Uint8Array(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-let pos=changes.indexOf(10)+1;
-for(const [name,length] of JSON.parse(decode(changes.subarray(0,pos-1)))){
- if(!data[name])files.push([name,length]);
- data[name]=changes.subarray(pos,pos+length);pos+=length;
-}
 const types={js:'text/javascript',css:'text/css',png:'image/png',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',mp4:'video/mp4'};
 for(const [name] of files.sort(([a],[b])=>Number(a.endsWith('.js'))-Number(b.endsWith('.js')))){
  let content=data[name];if(name.endsWith('figure1-guide.js'))content=decode(content).replace('assets/figures/figure1-guided.svg?v=20261212-fast2',urls['assets/figures/figure1-guided.svg']);
